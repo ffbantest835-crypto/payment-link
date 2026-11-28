@@ -3,7 +3,7 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 
-# ============ APNI SETTINGS ============
+# ============ YOUR SETTINGS ============
 OWNER_PASSWORD = "GatewayX@2026"
 DEVICE_TOKEN = "dev_X7pQ2mK9vL4sT8wR"
 API_KEY = "gw_Xk29PqLm7VnR4tYz8BcD3fHs"
@@ -78,7 +78,7 @@ def api_config():
     if not api_ok(): return jsonify(error="invalid api key"), 401
     return jsonify(upi_id=UPI_ID, payee=PAYEE_NAME)
 
-# ---------- Phone app se SMS ----------
+# ---------- Phone app -> SMS ----------
 @app.post("/device/sms")
 def device_sms():
     if not secrets.compare_digest(request.headers.get("X-Device-Token", ""), DEVICE_TOKEN):
@@ -103,18 +103,18 @@ def device_sms():
                   (utr, amount, now - ORDER_TTL))
     return jsonify(status="ok")
 
-# ---------- Pay page (amount link se) ----------
+# ---------- Pay page ----------
 @app.get("/pay/create")
 def pay_create():
     try:
         base = round(float(request.args.get("amt", "0")), 2)
     except ValueError:
-        return jsonify(error="Amount sahi nahi hai"), 400
+        return jsonify(error="Invalid amount"), 400
     if base < 1 or base > 50000:
-        return jsonify(error="Amount 1 se 50000 ke beech hona chahiye"), 400
+        return jsonify(error="Amount must be between 1 and 50000"), 400
     oid = "P" + secrets.token_urlsafe(9)
     amt, err = make_order(oid, base)
-    if err: return jsonify(error="Abhi bahut orders hain, thodi der baad try karo"), 429
+    if err: return jsonify(error="Too many active orders, please try again shortly"), 429
     note = request.args.get("note", "Order")[:30]
     return jsonify(order_id=oid, pay_amount=amt, base=base, upi_link=upi_link(amt, note), upi_id=UPI_ID)
 
@@ -128,7 +128,59 @@ def pay_status(oid):
 @app.get("/pay")
 @app.get("/pay/<amt>")
 def pay_page(amt=None):
+    if amt is None and "amt" not in request.args:
+        return ENTRY_HTML.replace("__TG__", TELEGRAM)
     return PAY_HTML.replace("__TG__", TELEGRAM).replace("__UPI__", UPI_ID)
+
+ENTRY_HTML = r"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GATEWAY X - Pay</title>
+<style>
+:root{color-scheme:dark;--bg:#07040f;--card:rgba(24,14,44,.75);--text:#f3eeff;--dim:#9a8fb8;--p3:#c084fc;--line:rgba(168,85,247,.28);--glow:rgba(168,85,247,.45)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 60px}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:0}
+.o1{width:300px;height:300px;background:#7c3aed;top:-80px;left:-90px}
+.o2{width:260px;height:260px;background:#c026d3;bottom:-60px;right:-80px}
+.wrap{width:100%;max-width:410px;position:relative;z-index:1}
+.logo{text-align:center;display:flex;align-items:center;justify-content:center;gap:11px;font-weight:900;letter-spacing:6px;font-size:23px;margin-bottom:4px}
+.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#c084fc,#6d28d9);display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;box-shadow:0 0 22px var(--glow)}
+.sec{text-align:center;color:var(--dim);font-size:11px;letter-spacing:3px;margin-bottom:22px}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:28px 22px;text-align:center}
+.lbl{color:var(--dim);font-size:13px;letter-spacing:1px;margin-bottom:10px}
+.inp{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.inp span{font-size:22px;font-weight:800;color:var(--p3);margin-right:8px}
+.inp input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:26px;font-weight:700}
+.go{display:block;width:100%;margin-top:18px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#c084fc,#7c3aed 55%,#5b21b6);color:#fff;font-weight:800;font-size:16px;border:0;cursor:pointer}
+.err{color:#fca5a5;font-size:13px;margin-top:10px;min-height:16px}
+.help{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(36,161,222,.1);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.help svg{width:22px;height:22px;flex:none}
+</style></head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+<div class="wrap">
+<div class="logo"><i>X</i>GATEWAY X</div>
+<div class="sec">SECURE &middot; INSTANT &middot; UPI</div>
+<div class="card">
+<div class="lbl">ENTER AMOUNT TO PAY</div>
+<div class="inp"><span>&#8377;</span><input id="amt" type="number" inputmode="decimal" placeholder="0" min="1" max="50000"></div>
+<div class="err" id="err"></div>
+<button class="go" onclick="go()">Generate QR &rarr;</button>
+<a class="help" href="__TG__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M9.8 15.6l-.4 4.2c.6 0 .9-.3 1.2-.6l2.9-2.7 6 4.4c1.1.6 1.9.3 2.2-1l3.9-18.3c.4-1.6-.6-2.3-1.7-1.9L1.3 9.6C-.2 10.2-.2 11 1 11.4l5.8 1.8L20.3 4.7c.6-.4 1.2-.2.7.2z"/></svg>Need help? Telegram Support</a>
+</div>
+</div>
+<script>
+function go(){
+ var v=parseFloat(document.getElementById('amt').value);
+ var e=document.getElementById('err');
+ if(!v||v<1){e.textContent='Enter a valid amount';return}
+ if(v>50000){e.textContent='Max amount is 50000';return}
+ location.href='/pay/'+v;
+}
+document.getElementById('amt').addEventListener('keydown',function(ev){if(ev.key==='Enter')go()});
+</script></body></html>"""
 
 PAY_HTML = r"""<!doctype html>
 <html lang="en"><head>
@@ -204,7 +256,7 @@ h2{margin:10px 0 4px;color:var(--ok);font-size:26px}
 <div class="orb o1"></div><div class="orb o2"></div>
 <div class="wrap">
 <div class="brand"><div class="logo"><i>X</i>GATEWAY X</div><div class="sec">SECURE &middot; INSTANT &middot; UPI</div></div>
-<div class="card" id="card"><div class="lbl">Loading... (pehli baar 30-50 sec lag sakte hain)</div></div>
+<div class="card" id="card"><div class="lbl">Loading... (first load may take 30-50 seconds)</div></div>
 <div class="foot">Powered by GATEWAY X</div>
 </div>
 <a class="fab" href="__TG__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff"><path d="M9.8 15.6l-.4 4.2c.6 0 .9-.3 1.2-.6l2.9-2.7 6 4.4c1.1.6 1.9.3 2.2-1l3.9-18.3c.4-1.6-.6-2.3-1.7-1.9L1.3 9.6C-.2 10.2-.2 11 1 11.4l5.8 1.8L20.3 4.7c.6-.4 1.2-.2.7.2z"/></svg>Support</a>
@@ -221,34 +273,34 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function help(){return '<a class="help" href="'+TG+'" target="_blank" rel="noopener">'+ICON+'Payment issue? Telegram Support @NEXTXDOREVER</a>'}
 function fail(m){card.innerHTML='<div class="err">'+esc(m)+'</div>'+help()}
 async function start(){
- if(!amt||isNaN(parseFloat(amt))){fail("Link me amount likho, jaise /pay/99");return}
+ if(!amt||isNaN(parseFloat(amt))){fail("Please enter an amount to continue.");return}
  try{
   var r=await fetch("/pay/create?amt="+encodeURIComponent(amt)+"&note="+encodeURIComponent(note));
   var o=await r.json();
   if(o.error){fail(o.error);return}
   cur=o;show(o);
- }catch(e){fail("Server connect nahi hua, page reload karo")}
+ }catch(e){fail("Could not connect to server. Please reload the page.")}
 }
 function show(o){
  var a=o.pay_amount.toFixed(2),base=o.base%1===0?o.base.toFixed(0):o.base.toFixed(2);
  card.innerHTML='<div class="lbl">AMOUNT TO PAY</div>'
  +'<div class="amt"><small>&#8377;</small>'+a+'</div>'
- +'<div class="tag">&#8377;'+base+' ka QR hai</div>'
+ +'<div class="tag">QR for &#8377;'+base+'</div>'
  +'<div class="qrwrap"><div class="qrbox"><div id="qr"></div></div><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i></div>'
  +'<div class="lbl">Scan with any UPI app</div><div class="upi">'+esc(o.upi_id)+'</div>'
  +'<div class="timer" id="tm"></div>'
  +'<a class="pay" href="'+o.upi_link+'">Pay with UPI App &rarr;</a>'
  +'<div class="apps"><span>GPay</span><span>PhonePe</span><span>Paytm</span><span>BHIM</span><span>Any UPI</span></div>'
- +'<div class="auto"><div class="row"><span class="dot"></span><span>Payment will be verified automatically</span></div><div class="bar"><i></i></div><small>Pay karne ke baad page band mat karo, confirm hote hi yahin dikhega</small></div>'
+ +'<div class="auto"><div class="row"><span class="dot"></span><span>Payment will be verified automatically</span></div><div class="bar"><i></i></div><small>Do not close this page after paying. Status will update here instantly.</small></div>'
  +'<div class="steps"><div><b>1</b>Open UPI app</div><div><b>2</b>Pay exact amount</div><div><b>3</b>Auto confirmed</div></div>'
  +help()
  +'<div class="terms"><b>TERMS &amp; CONDITIONS</b><ol>'
- +'<li>Sirf upar dikhaya gaya <u>exact amount</u> bhejo (&#8377;'+a+'). Kam ya zyada bhejne par payment verify nahi hogi.</li>'
- +'<li>Ye QR sirf 30 minute valid hai. Time khatam hone par naya link kholo.</li>'
- +'<li>Verification bank SMS se automatic hota hai, aam taur par kuch seconds me.</li>'
- +'<li>Payment ho gaya par confirm nahi hua to Telegram Support par UTR/Txn ID ke saath contact karo.</li>'
- +'<li>Galat UPI ID ya galat amount se hui payment ki zimmedari customer ki hogi.</li>'
- +'<li>Payment karne ka matlab aap ye sab shartein maante ho.</li></ol></div>';
+ +'<li>Pay only the <u>exact amount</u> shown above (&#8377;'+a+'). Paying a different amount will not verify.</li>'
+ +'<li>This QR is valid for 30 minutes only. Reload the page after it expires.</li>'
+ +'<li>Verification is automatic via bank SMS, usually within a few seconds.</li>'
+ +'<li>If paid but not confirmed, contact Telegram Support with your UTR/Txn ID.</li>'
+ +'<li>Payments sent to the wrong UPI ID or wrong amount are the customer\'s responsibility.</li>'
+ +'<li>By paying, you agree to these terms.</li></ol></div>';
  new QRCode(document.getElementById("qr"),{text:o.upi_link,width:190,height:190});
  left=1800;count();tick=setInterval(count,1000);
  poll=setInterval(check,2000);
@@ -258,7 +310,7 @@ async function check(){
  try{
   var s=await (await fetch("/pay/status/"+cur.order_id)).json();
   if(s.status==="paid")done(s);
-  else if(s.status==="expired"||s.status==="rejected"){finished=true;clearInterval(poll);clearInterval(tick);fail("Ye QR expire ho gaya. Naya link kholo.")}
+  else if(s.status==="expired"||s.status==="rejected"){finished=true;clearInterval(poll);clearInterval(tick);fail("This QR has expired. Please reload the page.")}
  }catch(e){}
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
@@ -271,7 +323,7 @@ function done(s){
  if(finished)return;finished=true;
  clearInterval(poll);clearInterval(tick);
  var a=cur.pay_amount.toFixed(2),when=new Date().toLocaleString();
- card.innerHTML='<div class="ok">&#10004;</div><h2>Payment Verified</h2><div class="lbl">Aapka payment mil gaya</div>'
+ card.innerHTML='<div class="ok">&#10004;</div><h2>Payment Verified</h2><div class="lbl">Your payment has been received</div>'
  +'<div class="amt"><small>&#8377;</small>'+a+'</div>'
  +'<div class="rcpt">Order ID: <b>'+esc(cur.order_id)+'</b><br>'+(s.utr&&s.utr!=="MANUAL"?'Txn ID: <b>'+esc(s.utr)+'</b><br>':'')+'Paid to: <b>'+esc(UPI)+'</b><br>Time: <b>'+when+'</b></div>'
  +help();
@@ -298,7 +350,7 @@ def admin_page():
 <body style="font-family:sans-serif;padding:16px;background:#07040f;color:#fff">
 <h3 style="color:#c084fc">GATEWAY X Owner</h3>
 <input id=p type=password placeholder="Owner password" style="width:100%;padding:10px"><br><br>
-<button onclick="go()" style="padding:12px">Dekho</button>
+<button onclick="go()" style="padding:12px">View</button>
 <pre id=o style="white-space:pre-wrap;word-break:break-all"></pre>
 <script>
 async function go(){
@@ -308,7 +360,7 @@ async function go(){
 }
 </script>"""
 
-# ---------- Port (Render / Railway / VPS) ----------
+# ---------- Port ----------
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
