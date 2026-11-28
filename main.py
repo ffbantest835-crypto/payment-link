@@ -138,36 +138,42 @@ ENTRY_HTML = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GATEWAY X - Pay</title>
 <style>
-:root{color-scheme:dark;--bg:#07040f;--card:rgba(24,14,44,.75);--text:#f3eeff;--dim:#9a8fb8;--p3:#c084fc;--line:rgba(168,85,247,.28);--glow:rgba(168,85,247,.45)}
+:root{color-scheme:dark;--bg:#060210;--card:rgba(20,10,38,.65);--text:#f5f1ff;--dim:#9a8fb8;--p3:#c084fc;--line:rgba(168,85,247,.25);--glow:rgba(168,85,247,.45)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 60px}
-.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:0}
-.o1{width:300px;height:300px;background:#7c3aed;top:-80px;left:-90px}
-.o2{width:260px;height:260px;background:#c026d3;bottom:-60px;right:-80px}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(circle at 20% 15%,rgba(124,58,237,.35),transparent 40%),
+ radial-gradient(circle at 85% 85%,rgba(192,38,211,.3),transparent 40%),
+ var(--bg);
+ background-size:200% 200%;
+ animation:bgmove 18s ease-in-out infinite;
+ color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 60px}
+@keyframes bgmove{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 .wrap{width:100%;max-width:410px;position:relative;z-index:1}
-.logo{text-align:center;display:flex;align-items:center;justify-content:center;gap:11px;font-weight:900;letter-spacing:6px;font-size:23px;margin-bottom:4px}
-.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#c084fc,#6d28d9);display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;box-shadow:0 0 22px var(--glow)}
-.sec{text-align:center;color:var(--dim);font-size:11px;letter-spacing:3px;margin-bottom:22px}
-.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:28px 22px;text-align:center}
-.lbl{color:var(--dim);font-size:13px;letter-spacing:1px;margin-bottom:10px}
-.inp{display:flex;align-items:center;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.inp span{font-size:22px;font-weight:800;color:var(--p3);margin-right:8px}
-.inp input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:26px;font-weight:700}
-.go{display:block;width:100%;margin-top:18px;padding:16px;border-radius:16px;background:linear-gradient(135deg,#c084fc,#7c3aed 55%,#5b21b6);color:#fff;font-weight:800;font-size:16px;border:0;cursor:pointer}
+.logo{text-align:center;display:flex;align-items:center;justify-content:center;gap:11px;font-weight:900;letter-spacing:6px;font-size:24px;margin-bottom:4px}
+.logo i{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#e9d5ff,#a855f7 50%,#6d28d9);display:grid;place-items:center;font-style:normal;font-size:21px;color:#fff;box-shadow:0 0 26px var(--glow)}
+.sec{text-align:center;color:var(--dim);font-size:11px;letter-spacing:3px;margin-bottom:24px}
+.card{background:var(--card);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:28px;padding:30px 24px;text-align:center;box-shadow:0 30px 80px -25px var(--glow),inset 0 1px 0 rgba(255,255,255,.07)}
+.lbl{color:var(--dim);font-size:12px;letter-spacing:1.5px;margin-bottom:12px;text-transform:uppercase}
+.inp{display:flex;align-items:center;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.inp span{font-size:24px;font-weight:800;color:var(--p3);margin-right:10px}
+.inp input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;width:100%}
+.go{display:block;width:100%;margin-top:20px;padding:17px;border-radius:16px;background:linear-gradient(135deg,#e9d5ff,#a855f7 55%,#6d28d9);color:#fff;font-weight:800;font-size:16px;border:0;cursor:pointer;box-shadow:0 14px 34px -10px var(--glow)}
 .err{color:#fca5a5;font-size:13px;margin-top:10px;min-height:16px}
-.help{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(36,161,222,.1);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.badge{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:20px;color:var(--dim);font-size:12px}
+.badge svg{width:15px;height:15px;color:#34d399}
+.help{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(36,161,222,.1);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
 .help svg{width:22px;height:22px;flex:none}
 </style></head>
 <body>
-<div class="orb o1"></div><div class="orb o2"></div>
 <div class="wrap">
 <div class="logo"><i>X</i>GATEWAY X</div>
 <div class="sec">SECURE &middot; INSTANT &middot; UPI</div>
 <div class="card">
-<div class="lbl">ENTER AMOUNT TO PAY</div>
+<div class="lbl">Enter amount to pay</div>
 <div class="inp"><span>&#8377;</span><input id="amt" type="number" inputmode="decimal" placeholder="0" min="1" max="50000"></div>
 <div class="err" id="err"></div>
 <button class="go" onclick="go()">Generate QR &rarr;</button>
+<div class="badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l8 4v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg>256-bit encrypted &middot; Bank-grade security</div>
 <a class="help" href="__TG__" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#2AABEE"><path d="M9.8 15.6l-.4 4.2c.6 0 .9-.3 1.2-.6l2.9-2.7 6 4.4c1.1.6 1.9.3 2.2-1l3.9-18.3c.4-1.6-.6-2.3-1.7-1.9L1.3 9.6C-.2 10.2-.2 11 1 11.4l5.8 1.8L20.3 4.7c.6-.4 1.2-.2.7.2z"/></svg>Need help? Telegram Support</a>
 </div>
 </div>
@@ -180,6 +186,7 @@ function go(){
  location.href='/pay/'+v;
 }
 document.getElementById('amt').addEventListener('keydown',function(ev){if(ev.key==='Enter')go()});
+document.getElementById('amt').focus();
 </script></body></html>"""
 
 PAY_HTML = r"""<!doctype html>
@@ -189,44 +196,49 @@ PAY_HTML = r"""<!doctype html>
 <title>GATEWAY X - Secure Payment</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#07040f;--card:rgba(24,14,44,.75);--text:#f3eeff;--dim:#9a8fb8;--p1:#a855f7;--p2:#7c3aed;--p3:#c084fc;--line:rgba(168,85,247,.28);--ok:#34d399;--glow:rgba(168,85,247,.45)}
+:root{color-scheme:dark;--bg:#060210;--card:rgba(20,10,38,.65);--text:#f5f1ff;--dim:#9a8fb8;--p1:#a855f7;--p2:#7c3aed;--p3:#c084fc;--line:rgba(168,85,247,.25);--ok:#34d399;--glow:rgba(168,85,247,.45)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 100px;overflow-x:hidden}
-.orb{position:fixed;border-radius:50%;filter:blur(80px);opacity:.55;z-index:0;animation:float 9s ease-in-out infinite}
-.o1{width:300px;height:300px;background:#7c3aed;top:-80px;left:-90px}
-.o2{width:260px;height:260px;background:#c026d3;bottom:-60px;right:-80px;animation-delay:-4s}
-@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,40px)}}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(circle at 20% 15%,rgba(124,58,237,.35),transparent 40%),
+ radial-gradient(circle at 85% 85%,rgba(192,38,211,.3),transparent 40%),
+ var(--bg);
+ background-size:200% 200%;
+ animation:bgmove 18s ease-in-out infinite;
+ color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;display:flex;justify-content:center;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 100px}
+@keyframes bgmove{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 .wrap{width:100%;max-width:410px;position:relative;z-index:1}
-.brand{text-align:center;margin:6px 0 20px;animation:up .7s both}
-.logo{display:inline-flex;align-items:center;gap:11px;font-weight:900;letter-spacing:6px;font-size:23px;background:linear-gradient(90deg,#e9d5ff,#a855f7,#e9d5ff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
-.logo i{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#c084fc,#6d28d9);display:grid;place-items:center;font-style:normal;letter-spacing:0;font-size:20px;color:#fff;box-shadow:0 0 22px var(--glow);-webkit-text-fill-color:#fff}
+.brand{text-align:center;margin:6px 0 22px;animation:up .7s both}
+.logo{display:inline-flex;align-items:center;gap:11px;font-weight:900;letter-spacing:6px;font-size:24px;background:linear-gradient(90deg,#e9d5ff,#a855f7,#e9d5ff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+.logo i{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#e9d5ff,#a855f7 50%,#6d28d9);display:grid;place-items:center;font-style:normal;letter-spacing:0;font-size:21px;color:#fff;box-shadow:0 0 26px var(--glow);-webkit-text-fill-color:#fff}
 @keyframes shine{to{background-position:200% center}}
 .sec{color:var(--dim);font-size:11px;letter-spacing:3px;margin-top:8px}
-.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:28px;padding:24px 20px;text-align:center;box-shadow:0 25px 70px -20px var(--glow),inset 0 1px 0 rgba(255,255,255,.06);animation:up .8s .1s both}
+.card{background:var(--card);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:30px;padding:28px 22px;text-align:center;box-shadow:0 30px 80px -25px var(--glow),inset 0 1px 0 rgba(255,255,255,.07);animation:up .8s .1s both,borderglow 4s ease-in-out infinite}
 @keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
-.lbl{color:var(--dim);font-size:13px;letter-spacing:1px}
-.amt{font-size:48px;font-weight:900;margin:2px 0;background:linear-gradient(180deg,#fff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.amt small{font-size:26px;margin-right:3px}
-.tag{display:inline-block;margin-top:2px;padding:6px 14px;border-radius:20px;background:rgba(168,85,247,.14);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--p3)}
-.qrwrap{position:relative;display:inline-block;margin:22px 0 10px}
-.qrbox{padding:14px;background:#fff;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 0 40px -6px var(--glow)}
-.qrbox::after{content:"";position:absolute;left:0;right:0;height:46px;background:linear-gradient(180deg,transparent,rgba(168,85,247,.45),transparent);top:-46px;animation:scan 2.6s ease-in-out infinite}
-@keyframes scan{0%{top:-46px}100%{top:100%}}
-.cn{position:absolute;width:26px;height:26px;border:3px solid var(--p3)}
-.c1{top:-8px;left:-8px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
-.c2{top:-8px;right:-8px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
-.c3{bottom:-8px;left:-8px;border-right:0;border-top:0;border-radius:0 0 0 12px}
-.c4{bottom:-8px;right:-8px;border-left:0;border-top:0;border-radius:0 0 12px 0}
-.upi{display:inline-block;margin-top:4px;padding:7px 14px;border-radius:12px;background:rgba(168,85,247,.12);border:1px dashed var(--line);font-weight:700;font-size:14px}
-.timer{margin-top:12px;font-size:12px;color:var(--dim)}
+@keyframes borderglow{0%,100%{border-color:rgba(168,85,247,.25)}50%{border-color:rgba(192,132,252,.55)}}
+.lbl{color:var(--dim);font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.amt{font-size:50px;font-weight:900;margin:4px 0 2px;background:linear-gradient(180deg,#fff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.amt small{font-size:27px;margin-right:3px}
+.tag{display:inline-block;margin-top:2px;padding:6px 16px;border-radius:20px;background:rgba(168,85,247,.16);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--p3)}
+.qrcenter{display:flex;justify-content:center;margin:24px 0 12px}
+.qrwrap{position:relative;display:inline-flex}
+.qrbox{padding:16px;background:#fff;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 0 50px -4px var(--glow)}
+.qrbox::after{content:"";position:absolute;left:0;right:0;height:50px;background:linear-gradient(180deg,transparent,rgba(168,85,247,.5),transparent);top:-50px;animation:scan 2.6s ease-in-out infinite}
+@keyframes scan{0%{top:-50px}100%{top:100%}}
+.cn{position:absolute;width:28px;height:28px;border:3px solid var(--p3);filter:drop-shadow(0 0 6px var(--p3))}
+.c1{top:-10px;left:-10px;border-right:0;border-bottom:0;border-radius:14px 0 0 0}
+.c2{top:-10px;right:-10px;border-left:0;border-bottom:0;border-radius:0 14px 0 0}
+.c3{bottom:-10px;left:-10px;border-right:0;border-top:0;border-radius:0 0 0 14px}
+.c4{bottom:-10px;right:-10px;border-left:0;border-top:0;border-radius:0 0 14px 0}
+.upi{display:inline-block;margin-top:4px;padding:8px 16px;border-radius:12px;background:rgba(168,85,247,.14);border:1px dashed var(--line);font-weight:700;font-size:14px}
+.timer{margin-top:14px;font-size:12px;color:var(--dim)}
 .timer b{color:var(--p3)}
-.pay{display:block;width:100%;margin-top:18px;padding:17px;border-radius:16px;background:linear-gradient(135deg,#c084fc,#7c3aed 55%,#5b21b6);color:#fff;font-weight:800;font-size:16px;letter-spacing:.5px;text-decoration:none;box-shadow:0 12px 34px -10px var(--glow);position:relative;overflow:hidden}
-.pay::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3s infinite}
+.pay{display:block;width:100%;margin-top:18px;padding:18px;border-radius:17px;background:linear-gradient(135deg,#e9d5ff,#a855f7 50%,#6d28d9);color:#fff;font-weight:800;font-size:16px;letter-spacing:.5px;text-decoration:none;box-shadow:0 14px 38px -10px var(--glow);position:relative;overflow:hidden}
+.pay::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:sweep 3s infinite}
 @keyframes sweep{to{left:140%}}
 .pay:active{transform:scale(.98)}
-.apps{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-.apps span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:14px;padding:4px 10px}
-.auto{margin-top:20px;padding:16px 14px;border-radius:18px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.45)}
+.apps{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:13px}
+.apps span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:14px;padding:5px 11px;background:rgba(168,85,247,.05)}
+.auto{margin-top:22px;padding:17px 15px;border-radius:19px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.5)}
 .auto .row{display:flex;gap:11px;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--ok);line-height:1.3}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok);animation:pulseg 1.3s infinite}
 @keyframes pulseg{0%{box-shadow:0 0 0 0 rgba(52,211,153,.9)}100%{box-shadow:0 0 0 14px transparent}}
@@ -234,26 +246,25 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 .bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,transparent,var(--ok),transparent);animation:slide 1.6s ease-in-out infinite}
 @keyframes slide{0%{margin-left:-40%}100%{margin-left:100%}}
 .auto small{display:block;margin-top:8px;color:var(--dim);font-size:12px}
-.steps{display:flex;justify-content:space-between;gap:8px;margin:16px 0 0;font-size:11px;color:var(--dim)}
-.steps div{flex:1;background:rgba(168,85,247,.07);border:1px solid var(--line);border-radius:14px;padding:10px 4px}
-.steps b{display:block;color:var(--p3);font-size:15px;margin-bottom:2px}
+.steps{display:flex;justify-content:space-between;gap:8px;margin:18px 0 0;font-size:11px;color:var(--dim)}
+.steps div{flex:1;background:rgba(168,85,247,.08);border:1px solid var(--line);border-radius:15px;padding:11px 4px}
+.steps b{display:block;color:var(--p3);font-size:16px;margin-bottom:2px}
 .help{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgba(36,161,222,.1);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
 .help svg,.fab svg{width:22px;height:22px;flex:none}
-.terms{margin-top:18px;text-align:left;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-size:12px;color:var(--dim);line-height:1.7}
-.terms b{color:var(--p3);display:block;margin-bottom:6px;font-size:13px;letter-spacing:1px}
+.terms{margin-top:18px;text-align:left;padding:17px;border-radius:19px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-size:12px;color:var(--dim);line-height:1.7}
+.terms b{color:var(--p3);display:block;margin-bottom:7px;font-size:13px;letter-spacing:1px}
 .terms ol{margin:0;padding-left:18px}
-.ok{width:110px;height:110px;margin:8px auto;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle,rgba(52,211,153,.3),transparent 70%);color:var(--ok);border:3px solid var(--ok);animation:pop .8s both,ring 2s 1s infinite}
+.ok{width:112px;height:112px;margin:8px auto;border-radius:50%;display:grid;place-items:center;font-size:60px;background:radial-gradient(circle,rgba(52,211,153,.32),transparent 70%);color:var(--ok);border:3px solid var(--ok);animation:pop .8s both,ring 2s 1s infinite}
 @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}100%{box-shadow:0 0 0 26px transparent}}
-h2{margin:10px 0 4px;color:var(--ok);font-size:26px}
-.rcpt{margin-top:16px;padding:14px;border-radius:16px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.4);font-size:13px;text-align:left;line-height:1.9;color:var(--dim)}
+h2{margin:10px 0 4px;color:var(--ok);font-size:27px}
+.rcpt{margin-top:16px;padding:15px;border-radius:17px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.4);font-size:13px;text-align:left;line-height:1.9;color:var(--dim)}
 .rcpt b{color:var(--text);word-break:break-all}
 .foot{text-align:center;color:var(--dim);font-size:12px;margin-top:18px;line-height:1.8}
 .fab{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border-radius:30px;background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;text-decoration:none;font-weight:700;font-size:14px;box-shadow:0 10px 30px -6px rgba(42,171,238,.6)}
 .err{padding:30px 10px;color:#fca5a5}
 </style></head>
 <body>
-<div class="orb o1"></div><div class="orb o2"></div>
 <div class="wrap">
 <div class="brand"><div class="logo"><i>X</i>GATEWAY X</div><div class="sec">SECURE &middot; INSTANT &middot; UPI</div></div>
 <div class="card" id="card"><div class="lbl">Loading... (first load may take 30-50 seconds)</div></div>
@@ -283,10 +294,10 @@ async function start(){
 }
 function show(o){
  var a=o.pay_amount.toFixed(2),base=o.base%1===0?o.base.toFixed(0):o.base.toFixed(2);
- card.innerHTML='<div class="lbl">AMOUNT TO PAY</div>'
+ card.innerHTML='<div class="lbl">Amount to pay</div>'
  +'<div class="amt"><small>&#8377;</small>'+a+'</div>'
  +'<div class="tag">QR for &#8377;'+base+'</div>'
- +'<div class="qrwrap"><div class="qrbox"><div id="qr"></div></div><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i></div>'
+ +'<div class="qrcenter"><div class="qrwrap"><div class="qrbox"><div id="qr"></div></div><i class="cn c1"></i><i class="cn c2"></i><i class="cn c3"></i><i class="cn c4"></i></div></div>'
  +'<div class="lbl">Scan with any UPI app</div><div class="upi">'+esc(o.upi_id)+'</div>'
  +'<div class="timer" id="tm"></div>'
  +'<a class="pay" href="'+o.upi_link+'">Pay with UPI App &rarr;</a>'
@@ -301,7 +312,7 @@ function show(o){
  +'<li>If paid but not confirmed, contact Telegram Support with your UTR/Txn ID.</li>'
  +'<li>Payments sent to the wrong UPI ID or wrong amount are the customer\'s responsibility.</li>'
  +'<li>By paying, you agree to these terms.</li></ol></div>';
- new QRCode(document.getElementById("qr"),{text:o.upi_link,width:190,height:190});
+ new QRCode(document.getElementById("qr"),{text:o.upi_link,width:200,height:200});
  left=1800;count();tick=setInterval(count,1000);
  poll=setInterval(check,2000);
 }
@@ -347,7 +358,7 @@ def admin_data():
 @app.get("/admin")
 def admin_page():
     return """<meta name=viewport content="width=device-width,initial-scale=1">
-<body style="font-family:sans-serif;padding:16px;background:#07040f;color:#fff">
+<body style="font-family:sans-serif;padding:16px;background:#060210;color:#fff">
 <h3 style="color:#c084fc">GATEWAY X Owner</h3>
 <input id=p type=password placeholder="Owner password" style="width:100%;padding:10px"><br><br>
 <button onclick="go()" style="padding:12px">View</button>
